@@ -1,0 +1,42 @@
+# docker compose up -d --build      (set the values in a .env file next to this file first)
+# Not executed in the authoring sandbox - review before use.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: northstar
+      POSTGRES_USER: nst
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nst -d northstar"]
+      interval: 10s
+      retries: 5
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://nst:${DB_PASSWORD}@db:5432/northstar
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env (openssl rand -hex 48)}
+      PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL in .env}
+      TRUST_PROXY: "1"
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      ENQUIRY_NOTIFY_EMAIL: ${ENQUIRY_NOTIFY_EMAIL:-}
+    volumes:
+      - uploads:/app/storage          # persistent media
+    ports:
+      - "127.0.0.1:4000:4000"         # put nginx/Caddy (HTTPS) in front of this
+volumes:
+  pgdata:
+  uploads:

@@ -1,0 +1,11 @@
+# Caddy obtains and renews HTTPS certificates automatically.
+example.com {
+    redir https://www.example.com{uri}
+}
+www.example.com {
+    request_body {
+        max_size 220MB
+    }
+    encode gzip zstd
+    reverse_proxy 127.0.0.1:4000
+}

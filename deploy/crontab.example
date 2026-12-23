@@ -1,0 +1,2 @@
+# Nightly backup at 02:30 server time (edit paths), kept 14 days by scripts/backup.sh. Copy backups OFF the server too.
+30 2 * * * cd /var/www/northstar && ./scripts/backup.sh /var/backups/northstar >> /var/log/northstar-backup.log 2>&1

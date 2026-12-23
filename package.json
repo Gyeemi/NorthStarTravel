@@ -1,0 +1,33 @@
+{
+  "name": "north-star-travel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "North Star Travel - public website and CMS admin dashboard",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
+    "db:dev": "npm run db:dev -w server",
+    "migrate": "npm run migrate -w server",
+    "seed": "npm run seed -w server",
+    "build": "npm run build -w client && npm run build -w server",
+    "start": "npm run start -w server",
+    "test": "npm run test -w server",
+    "create-admin": "npm run create-admin -w server --",
+    "backup": "bash scripts/backup.sh",
+    "restore": "bash scripts/restore.sh",
+    "backup:node": "npm run backup:node -w server --",
+    "restore:node": "npm run restore:node -w server --",
+    "migrate:prod": "npm run migrate:prod -w server",
+    "seed:prod": "npm run seed:prod -w server",
+    "create-admin:prod": "npm run create-admin:prod -w server --"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
