@@ -1,0 +1,22 @@
+# /etc/systemd/system/north-star.service   then: systemctl daemon-reload && systemctl enable --now north-star
+[Unit]
+Description=North Star Travel website
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=northstar
+WorkingDirectory=/var/www/northstar
+ExecStart=/usr/bin/node server/dist/index.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+# secrets live in /var/www/northstar/.env (chmod 600, owned by the northstar user)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/www/northstar/storage
+
+[Install]
+WantedBy=multi-user.target
